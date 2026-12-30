@@ -1545,6 +1545,44 @@
       }
     }
 
+    function encodeFirebaseKeys(obj) {
+      if (Array.isArray(obj)) return obj.map(encodeFirebaseKeys);
+      if (obj && typeof obj === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(obj)) {
+          const safeKey = k
+            .replace(/\//g, '__SL__')
+            .replace(/\./g, '__DT__')
+            .replace(/\$/g, '__DL__')
+            .replace(/#/g, '__HS__')
+            .replace(/\[/g, '__LB__')
+            .replace(/\]/g, '__RB__');
+          out[safeKey] = encodeFirebaseKeys(v);
+        }
+        return out;
+      }
+      return obj;
+    }
+
+    function decodeFirebaseKeys(obj) {
+      if (Array.isArray(obj)) return obj.map(decodeFirebaseKeys);
+      if (obj && typeof obj === 'object') {
+        const out = {};
+        for (const [k, v] of Object.entries(obj)) {
+          const origKey = k
+            .replace(/__SL__/g, '/')
+            .replace(/__DT__/g, '.')
+            .replace(/__DL__/g, '$')
+            .replace(/__HS__/g, '#')
+            .replace(/__LB__/g, '[')
+            .replace(/__RB__/g, ']');
+          out[origKey] = decodeFirebaseKeys(v);
+        }
+        return out;
+      }
+      return obj;
+    }
+
     async function pushToCloud(silent = true) {
       const cfg = loadCloudConfig();
       const endpoint = getCloudEndpoint(cfg);
@@ -1553,7 +1591,7 @@
         const res = await fetch(endpoint, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
+          body: JSON.stringify(encodeFirebaseKeys(state))
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         updateCloudBadge('☁️ 클라우드 실시간 연동 중', true);
@@ -1573,7 +1611,7 @@
       try {
         const res = await fetch(endpoint, { method: 'GET' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const remote = await res.json();
+        const remote = decodeFirebaseKeys(await res.json());
         if (remote && typeof remote === 'object' && remote.dayNumber) {
           if (remote.lastCheerAt && remote.lastCheerAt > lastSeenCheerAt && remote.lastCheerAt > (Date.now() - 120000)) {
             lastSeenCheerAt = remote.lastCheerAt;
@@ -2899,7 +2937,7 @@
       try {
         const res = await fetch(endpoint, { method: 'GET' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const remote = await res.json();
+        const remote = decodeFirebaseKeys(await res.json());
         if (remote && typeof remote === 'object' && remote.dayNumber) {
           friendState = remote;
           const stEl = document.getElementById('friend-conn-status');
