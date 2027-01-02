@@ -937,7 +937,7 @@
         <div id="chat-messages" class="h-64 overflow-y-auto rounded-2xl bg-[#FAF6F0] border border-[#EFE5D8] p-3 space-y-2.5"></div>
         <div class="mt-3 flex items-center gap-2">
           <input id="chat-input" type="text" maxlength="300" autocomplete="off" placeholder="메시지를 입력하세요 (최대 300자)" class="flex-1 min-w-0 rounded-xl border border-[#DFD2C2] bg-[#FAF6F0] px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 disabled:opacity-60" />
-          <button type="button" id="chat-send-btn" class="px-4 py-2 rounded-xl btn-claim text-xs sm:text-sm font-extrabold shrink-0">전송</button>
+          <button type="button" id="chat-send-btn" class="px-4 py-2 rounded-xl btn-claim text-xs sm:text-sm font-extrabold shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">전송</button>
         </div>
         <div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] font-bold text-[#9C8B7A]">
           <span>🔒 채팅은 나와 친구의 공유 동기화 키로만 오가요.</span>
@@ -3807,7 +3807,7 @@
       sendBtn.disabled = false;
       input.placeholder = '메시지를 입력하세요 (최대 300자)';
       if (notice) notice.classList.add('hidden');
-      const friendName = (friendState && friendState.nickname) ? friendState.nickname : c.cfg.friendRoomId;
+      const friendName = (!demoFriendEnabled && friendState && friendState.nickname) ? friendState.nickname : c.cfg.friendRoomId;
       updateChatStatus(`🟢 ${friendName}님과 실시간 채팅 중`);
       return c;
     }
@@ -3890,7 +3890,7 @@
           chatLoaded = true;
           renderChatMessages();
         }
-        const fName = (friendState && friendState.nickname) ? friendState.nickname : c.cfg.friendRoomId;
+        const fName = (!demoFriendEnabled && friendState && friendState.nickname) ? friendState.nickname : c.cfg.friendRoomId;
         updateChatStatus(`🟢 ${fName}님과 실시간 채팅 중 (${next.length}개 메시지)`);
         return true;
       } catch (e) {
